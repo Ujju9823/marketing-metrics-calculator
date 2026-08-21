@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Marketing Metrics Calculator</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: system-ui, -apple-system, sans-serif;
+      background: #f5f7fb; color: #172033;
+    }
+    .wrap { max-width: 900px; margin: 0 auto; padding: 32px 18px 50px; }
+    h1 { margin-bottom: 8px; }
+    .intro { color: #596579; margin-bottom: 28px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+    label { display: block; font-weight: 650; font-size: 14px; margin-bottom: 6px; }
+    input {
+      width: 100%; padding: 12px; border: 1px solid #d4d9e2; border-radius: 9px;
+      font-size: 16px; background: white;
+    }
+    button {
+      margin-top: 20px; padding: 12px 18px; border: 0; border-radius: 9px;
+      background: #172033; color: white; font-weight: 700; cursor: pointer;
+    }
+    .results { margin-top: 28px; display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+    .card {
+      background: white; border: 1px solid #e1e5ec; border-radius: 12px; padding: 16px;
+    }
+    .metric { color: #667085; font-size: 13px; }
+    .value { font-size: 24px; font-weight: 750; margin-top: 5px; }
+    footer { margin-top: 30px; color: #7a8496; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <h1>Marketing Metrics Calculator</h1>
+    <p class="intro">A simple browser-based calculator for common performance-marketing metrics.</p>
+
+    <section class="grid">
+      <div><label for="spend">Ad Spend (₹)</label><input id="spend" type="number" min="0" value="10000"></div>
+      <div><label for="impressions">Impressions</label><input id="impressions" type="number" min="0" value="50000"></div>
+      <div><label for="clicks">Clicks</label><input id="clicks" type="number" min="0" value="1000"></div>
+      <div><label for="leads">Leads</label><input id="leads" type="number" min="0" value="100"></div>
+      <div><label for="conversions">Conversions</label><input id="conversions" type="number" min="0" value="20"></div>
+      <div><label for="revenue">Revenue (₹)</label><input id="revenue" type="number" min="0" value="40000"></div>
+    </section>
+
+    <button onclick="calculate()">Calculate Metrics</button>
+
+    <section class="results" id="results"></section>
+
+    <footer>Built as a learning project for performance marketing and analytics.</footer>
+  </main>
+
+  <script>
+    const money = n => `₹${n.toLocaleString("en-IN", {maximumFractionDigits: 2})}`;
+    const pct = n => `${n.toFixed(2)}%`;
+    const num = n => n.toLocaleString("en-IN", {maximumFractionDigits: 2});
+
+    function get(id) {
+      return Number(document.getElementById(id).value) || 0;
+    }
+
+    function calculate() {
+      const spend = get("spend");
+      const impressions = get("impressions");
+      const clicks = get("clicks");
+      const leads = get("leads");
+      const conversions = get("conversions");
+      const revenue = get("revenue");
+
+      const cpm = impressions ? (spend / impressions) * 1000 : 0;
+      const ctr = impressions ? (clicks / impressions) * 100 : 0;
+      const cpc = clicks ? spend / clicks : 0;
+      const cpl = leads ? spend / leads : 0;
+      const leadRate = clicks ? (leads / clicks) * 100 : 0;
+      const cpa = conversions ? spend / conversions : 0;
+      const conversionRate = clicks ? (conversions / clicks) * 100 : 0;
+      const roas = spend ? revenue / spend : 0;
+
+      const metrics = [
+        ["CPM", money(cpm)],
+        ["CTR", pct(ctr)],
+        ["CPC", money(cpc)],
+        ["CPL", money(cpl)],
+        ["Lead Rate", pct(leadRate)],
+        ["CPA", money(cpa)],
+        ["Conversion Rate", pct(conversionRate)],
+        ["ROAS", `${roas.toFixed(2)}x`]
+      ];
+
+      document.getElementById("results").innerHTML = metrics.map(([name, value]) =>
+        `<div class="card"><div class="metric">${name}</div><div class="value">${value}</div></div>`
+      ).join("");
+    }
+
+    calculate();
+  </script>
+</body>
+</html>
