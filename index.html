@@ -34,68 +34,80 @@
 </head>
 <body>
   <main class="wrap">
+    <style>body{background:#f1f5f6}.wrap{max-width:980px}h1{letter-spacing:-1px}.grid{background:white;padding:22px;border-radius:16px}.results{grid-template-columns:repeat(auto-fit,minmax(min(205px,100%),1fr))}.card:nth-child(-n+4){background:#113b41;color:white}.card:nth-child(-n+4) .metric{color:#adf4db}.value{overflow-wrap:anywhere}button{background:#086656}button+button{background:#dde9ea;color:#14363a}small{display:block;margin-top:8px;opacity:.83}input:invalid{border-color:#b42318}#error{color:#a02a1c}</style>
     <h1>Marketing Metrics Calculator</h1>
-    <p class="intro">A simple browser-based calculator for common performance-marketing metrics.</p>
+    <p class="intro">Use one Meta Ads or Google Ads reporting period. Sample data is loaded. Your figures stay in this tab.</p>
 
-    <section class="grid">
-      <div><label for="spend">Ad Spend (₹)</label><input id="spend" type="number" min="0" value="10000"></div>
-      <div><label for="impressions">Impressions</label><input id="impressions" type="number" min="0" value="50000"></div>
-      <div><label for="clicks">Clicks</label><input id="clicks" type="number" min="0" value="1000"></div>
-      <div><label for="leads">Leads</label><input id="leads" type="number" min="0" value="100"></div>
-      <div><label for="conversions">Conversions</label><input id="conversions" type="number" min="0" value="20"></div>
-      <div><label for="revenue">Revenue (₹)</label><input id="revenue" type="number" min="0" value="40000"></div>
+    <form><section class="grid">
+      <div><label for="spend">Ad Spend (₹)</label><input required step="0.01" id="spend" type="number" min="0" value="10000"></div>
+      <div><label for="impressions">Impressions</label><input required id="impressions" type="number" min="0" value="50000"></div>
+      <div><label for="clicks">Link clicks</label><input required id="clicks" type="number" min="0" value="1000"></div>
+      <div><label for="leads">Leads</label><input required id="leads" type="number" min="0" value="100"></div>
+      <div><label for="conversions">Conversions (sales)</label><input required id="conversions" type="number" min="0" value="20"></div>
+      <div><label for="revenue">Revenue (₹)</label><input required step="0.01" id="revenue" type="number" min="0" value="40000"></div>
+      <div><label for="qualified">Qualified leads (optional)</label><input id="qualified" type="number" min="0" value="40"></div>
+      <div><label for="cost">Total non-ad costs (₹)</label><input required id="cost" step=".01" type="number" min="0" value="22000"></div>
     </section>
-
-    <button onclick="calculate()">Calculate Metrics</button>
-
-    <section class="results" id="results"></section>
-
-    <footer>Built as a learning project for performance marketing and analytics.</footer>
-  </main>
-
-  <script>
-    const money = n => `₹${n.toLocaleString("en-IN", {maximumFractionDigits: 2})}`;
-    const pct = n => `${n.toFixed(2)}%`;
-    const num = n => n.toLocaleString("en-IN", {maximumFractionDigits: 2});
-
-    function get(id) {
-      return Number(document.getElementById(id).value) || 0;
-    }
-
-    function calculate() {
-      const spend = get("spend");
-      const impressions = get("impressions");
-      const clicks = get("clicks");
-      const leads = get("leads");
-      const conversions = get("conversions");
-      const revenue = get("revenue");
-
-      const cpm = impressions ? (spend / impressions) * 1000 : 0;
-      const ctr = impressions ? (clicks / impressions) * 100 : 0;
-      const cpc = clicks ? spend / clicks : 0;
-      const cpl = leads ? spend / leads : 0;
-      const leadRate = clicks ? (leads / clicks) * 100 : 0;
-      const cpa = conversions ? spend / conversions : 0;
-      const conversionRate = clicks ? (conversions / clicks) * 100 : 0;
-      const roas = spend ? revenue / spend : 0;
-
-      const metrics = [
-        ["CPM", money(cpm)],
-        ["CTR", pct(ctr)],
-        ["CPC", money(cpc)],
-        ["CPL", money(cpl)],
-        ["Lead Rate", pct(leadRate)],
-        ["CPA", money(cpa)],
-        ["Conversion Rate", pct(conversionRate)],
-        ["ROAS", `${roas.toFixed(2)}x`]
-      ];
-
-      document.getElementById("results").innerHTML = metrics.map(([name, value]) =>
-        `<div class="card"><div class="metric">${name}</div><div class="value">${value}</div></div>`
-      ).join("");
-    }
-
-    calculate();
+    <button type="submit">Calculate metrics</button>
+    <button type="reset">Restore example</button>
+    <button type="button" id="export">Download CSV</button>
+    <p id="error" role="alert"></p>
+    <section id="results" class="results" aria-live="polite"></section>
+    <footer>— means missing data or a zero denominator. Profit includes only the costs entered. Use the same attribution window for all figures.</footer>
+  </form></main>
+  <script id="core">
+function metrics({spend:s,impressions:i,clicks:c,leads:l,qualified:q,conversions:a,revenue:r,cost:k}) {
+  if (![s,r,k].every(n=>Number.isFinite(n)&&n>=0) ||
+      ![i,c,l,a,q??0].every(n=>Number.isSafeInteger(n)&&n>=0))
+    throw Error('Use non-negative amounts and whole counts.')
+  if(q!=null && q>l) throw Error('Qualified leads cannot exceed total leads.')
+  const ratio=(x,y,m=1)=>y?x/y*m:null
+  return [
+    ['Estimated profit',Math.round((r-k-s)*100)/100,'₹','Revenue − non-ad costs − spend'],
+    ['ROAS',ratio(r,s),'×','Revenue / spend'],
+    ['Cost per qualified lead',ratio(s,q),'₹','Spend / qualified leads'],
+    ['CPA',ratio(s,a),'₹','Spend / sales'],
+    ['CPM',ratio(s,i,1000),'₹','Spend / impressions × 1,000'],
+    ['Link CTR',ratio(c,i,100),'%','Link clicks / impressions × 100'],
+    ['CPC',ratio(s,c),'₹','Spend / link clicks'],
+    ['CPL',ratio(s,l),'₹','Spend / leads'],
+    ['Lead rate',ratio(l,c,100),'%','Leads / link clicks × 100'],
+    ['Qualification rate',q==null?null:ratio(q,l,100),'%','Qualified / total leads × 100'],
+    ['Conversion rate',ratio(a,c,100),'%','Sales / link clicks × 100'],
+    ['Profit margin',ratio(r-k-s,r,100),'%','Profit / revenue × 100']
+  ]
+}
   </script>
-</body>
-</html>
+  <script>
+const form=document.querySelector('form'), results=document.querySelector('#results')
+const download=document.querySelector('#export'), error=document.querySelector('#error')
+let rows=[]
+function calculate(){
+  results.replaceChildren()
+  download.disabled=true
+  error.textContent=''
+  if(!form.checkValidity()){error.textContent='Check highlighted fields. Counts must be whole numbers.';return}
+  try{
+    rows=metrics(Object.fromEntries([...form.querySelectorAll('input')].map(el=>[el.id,el.value===''?null:el.valueAsNumber])))
+    results.innerHTML=rows.map(([name,v,u,hint])=>{
+      const n=v?.toLocaleString('en-IN',{maximumFractionDigits:2})
+      const value=v==null?'—':u==='₹'?u+n:n+u
+      return '<div class="card"><div class="metric">'+name+'</div><div class="value">'+value+'</div><small>'+hint+'</small></div>'
+    }).join('')
+    download.disabled=false
+  }catch(e){error.textContent=e.message}
+}
+form.oninput=calculate
+form.onsubmit=e=>{e.preventDefault();calculate()}
+form.onreset=()=>setTimeout(calculate,0)
+download.onclick=()=>{
+  const csv=['Metric,Value,Unit',...rows.map(([key,n,u])=>[key,n?.toFixed(2)??'',u].join(','))].join('\r\n')
+  const a=document.createElement('a')
+  a.href=URL.createObjectURL(new Blob(['\uFEFF',csv],{type:'text/csv;charset=utf-8'}))
+  a.download='campaign-metrics.csv'
+  a.click()
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+}
+calculate()
+  </script>
+</body></html>
