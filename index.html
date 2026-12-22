@@ -1,221 +1,704 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="en-IN">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Marketing Metrics Calculator</title>
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0; font-family: system-ui, -apple-system, sans-serif;
-      background: #f5f7fb; color: #172033;
-    }
-    .wrap { max-width: 900px; margin: 0 auto; padding: 32px 18px 50px; }
-    h1 { margin-bottom: 8px; }
-    .intro { color: #596579; margin-bottom: 28px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
-    label { display: block; font-weight: 650; font-size: 14px; margin-bottom: 6px; }
-    input {
-      width: 100%; padding: 12px; border: 1px solid #d4d9e2; border-radius: 9px;
-      font-size: 16px; background: white;
-    }
-    button {
-      margin-top: 20px; padding: 12px 18px; border: 0; border-radius: 9px;
-      background: #172033; color: white; font-weight: 700; cursor: pointer;
-    }
-    .results { margin-top: 28px; display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
-    .card {
-      background: white; border: 1px solid #e1e5ec; border-radius: 12px; padding: 16px;
-    }
-    .metric { color: #667085; font-size: 13px; }
-    .value { font-size: 24px; font-weight: 750; margin-top: 5px; }
-    footer { margin-top: 30px; color: #7a8496; font-size: 13px; }
-  </style>
-<style>.batch{margin-top:32px;padding:20px;background:white;border-radius:16px}textarea{width:100%;padding:12px;border-radius:8px;border:1px solid #aebec3;font:14px/1.6 monospace}#report{overflow:auto}table{border-spacing:0;white-space:nowrap;font-size:14px}th,td{padding:12px;text-align:right;border-bottom:1px solid #dde9ea}th:first-child{position:sticky;left:0;background:white;text-align:left;max-width:150px;white-space:normal;overflow-wrap:anywhere}tr:first-child th{background:#113b41;color:white}tr:last-child>*{background:#dff6ee;font-weight:bold}#warning{color:#a02a1c}</style></head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Compare ad spend, qualified leads and profit in INR. Match campaign and anonymised CRM files locally, with duplicate checks and exportable reports.">
+<meta name="referrer" content="no-referrer">
+<title>Campaign Metrics · Local campaign analysis</title>
+<style>:root{--ink:#132e29;--sub:#506862;--green:#096b56;--line:#dbe4e0;--light:#e6eeeb;--lime:#a2d751;font:100%/1.45 system-ui,-apple-system,sans-serif;color:var(--ink);background:#f4f7f5}
+*{box-sizing:border-box}
+body,h1,h2,p{margin:0}
+[hidden]{display:none!important}
+.wrap{width:min(1190px,93%);margin:auto}
+header{background:#103a32;color:white}
+.bar,.brand,.actions,.title,.row,.top,footer,footer span,.github,.toggle,nav,button,.legend,#key{display:flex;align-items:center;gap:12px}
+.bar{gap:48px;min-height:74px}
+.brand{font-size:1.18rem;letter-spacing:-.04em;font-weight:700;gap:10px}
+nav{gap:26px;align-self:stretch}
+button,input,textarea{font:inherit;color:inherit}
+button{background:white;border:1px solid #cddad6;border-radius:9px;padding:10px 15px;font-size:.9rem;font-weight:600;cursor:pointer;justify-content:center;gap:8px}
+button:hover{border-color:var(--green);background:#f2f9f5}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid #2077cd;outline-offset:3px}
+nav button,nav button:hover{padding:3px 2px 0;color:#c3d7d2;background:none;border:none;border-bottom:3px solid transparent;border-radius:0}
+nav button[aria-pressed=true],nav button:hover{color:white;border-color:#c9f775}
+a{color:var(--green);font-weight:600;font-size:.9rem;text-underline-offset:3px}
+.github{margin-left:auto;text-decoration:none;color:white;gap:7px}
+.github:hover,.text:hover{text-decoration:underline}
+.icon{width:1.18rem;height:1.18rem;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;fill:none;flex-shrink:0}
+.github .icon{width:1.35rem;height:1.35rem}
+.row,.top,footer{justify-content:space-between}
+.top{margin:34px 0 24px}
+h1{font-size:clamp(1.7rem,3vw,2.15rem);letter-spacing:-.049em;line-height:1.22;font-weight:680}
+h2{font-size:1.19rem;letter-spacing:-.025em;font-weight:660}
+p,small{font-size:.91rem;color:var(--sub)}
+p{margin:6px 0 0}
+p:empty,small:empty{display:none}
+.title,.actions{flex-wrap:wrap}
+.badge{background:#dfede5;color:#22624c;border-radius:20px;padding:4px 10px;font-size:.8rem;font-weight:650}
+.primary{background:var(--green);border-color:var(--green);color:white}
+.primary:hover{background:#085140}
+.panel,.card,.totals{border:1px solid var(--line);background:white;border-radius:16px;box-shadow:0 2px 4px #112c2504}
+.panel{padding:22px 24px}
+.totals,.cards,.inputs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.totals{padding:22px 0}
+.total{padding:0 26px;border-left:1px solid var(--line)}
+.total:first-child{border:0}
+.total span,.card span{display:block;color:var(--sub);font-weight:540;font-size:.92rem}
+.value,.total strong{display:block;font-size:clamp(1.5rem,2.6vw,2.05rem);letter-spacing:-.04em;font-weight:665;line-height:1.26;margin:6px 0 4px;overflow-wrap:anywhere}
+.total:last-child strong{color:var(--green)}
+.total:last-child strong.loss,[role=alert]{color:#ac3428}
+.charts{display:grid;grid-template-columns:minmax(0,2fr) minmax(290px,1fr);gap:18px;margin:18px 0}
+.toggle{background:#eef3f0;padding:4px;border-radius:9px;gap:2px}
+.toggle button{background:transparent;border:none;border-radius:6px;padding:5px 12px;color:var(--sub);font-size:.875rem}
+.toggle button[aria-pressed=true]{color:var(--ink);background:white;box-shadow:0 1px 4px #12352f22}
+#key{gap:20px;margin-top:10px;flex-wrap:wrap}
+.legend{gap:8px;font-size:.89rem;color:var(--sub)}
+.legend:before{content:'';width:11px;height:11px;background:var(--green);border-radius:3px;flex:none}
+.lime:before,.column:first-child .barFill{background:var(--lime)}
+.pale:before{background:var(--light)}
+#bars{position:relative;display:grid;margin:36px 0 0;padding-left:58px;min-height:198px}
+.tick{position:absolute;left:58px;right:0;border-top:1px dashed var(--line)}
+.tick span{width:54px;text-align:right;position:absolute;right:calc(100% + 6px);top:-11px;color:var(--sub);font-size:.8rem}
+.barSet{display:flex;align-items:flex-end;height:168px;justify-content:center;gap:5px}
+.column{height:100%;position:relative;width:min(34%,46px);display:flex;flex-direction:column;justify-content:flex-end}
+.barFill{background:var(--green);width:100%;border-radius:6px 6px 0 0}
+.barAmount{text-align:center;position:absolute;width:170%;left:-35%;font-size:.78rem;font-weight:620}
+.xLabel{text-align:center;display:block;position:relative;margin-top:12px;font-size:.86rem;overflow-wrap:anywhere;color:var(--sub)}
+.quality{display:flex;flex-direction:column}
+.ring{position:relative;display:grid;place-items:center;width:184px;margin:auto;max-width:100%}
+.ring svg{width:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke:var(--light);stroke-width:14}
+#arc{stroke:var(--green)}
+.ring div{position:absolute;text-align:center;color:var(--sub);font-size:.89rem}
+.ring strong{display:block;color:var(--ink);font-size:1.9rem;letter-spacing:-.055em}
+.quality .row{font-size:.95rem;margin-top:6px}
+.scroll{overflow:auto;margin:18px -24px 0}
+table{border-spacing:0;width:100%;white-space:nowrap;font-variant-numeric:tabular-nums}
+th,td{font-size:.915rem;text-align:right;padding:13px 12px;border-bottom:1px solid #e7edeb}
+thead th{background:#f4f7f5;color:var(--sub);font-size:.875rem;font-weight:600}
+th:first-child{text-align:left;padding-left:24px;position:sticky;left:0;background:white;z-index:1}
+thead th:first-child{background:#f4f7f5}
+tbody tr:last-child>*{background:#f4faf6;font-weight:650}
+th:last-child,td:last-child{padding-right:24px}
+.text,.text:hover{background:none;color:var(--green);border:none;padding:0;text-underline-offset:3px}
+th .text{display:block;white-space:normal;overflow-wrap:anywhere;max-width:220px;text-align:left}
+th small{font-weight:400;font-size:.8rem}
+#audit{margin-top:15px}
+footer{padding:25px 0 40px;color:var(--sub);font-size:.89rem;flex-wrap:wrap}
+footer span{gap:6px}
+footer .actions{gap:22px}
+dialog{border:none;border-radius:18px;padding:26px;width:min(660px,95%);max-height:90dvh;color:var(--ink);box-shadow:0 16px 60px #00271940}
+dialog::backdrop{background:#0a232090}
+dialog h2{font-size:1.35rem;overflow-wrap:anywhere}
+dialog .toggle{margin:18px 0 12px}
+dialog .toggle button{flex:1;padding:8px}
+.close{padding:5px;border:0;align-self:flex-start}
+.inputHead{margin:17px 0 6px;flex-wrap:wrap}
+.file{position:relative;cursor:pointer;color:var(--green);font-size:.89rem}
+.file input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;padding:0}
+.file:focus-within{outline:2px solid var(--green)}
+label{font-size:.91rem;font-weight:600}
+input,textarea{border:1px solid #c5d4ce;border-radius:9px;padding:11px;width:100%}
+textarea{resize:vertical;font: .89rem/1.55 monospace;white-space:pre;display:block}
+#warning,#error{margin-top:10px}
+dialog>.row:last-child,#calculator .row{margin-top:20px;flex-wrap:wrap}
+.inputs,.cards{gap:16px}
+.inputs input{margin-top:7px;font-size:1rem;font-weight:450}
+.cards{margin-top:18px}
+.card{padding:18px}
+.card .value{font-size:1.6rem}
+#detail{width:min(880px,95%)}
+#details{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:900px){
+  .charts{grid-template-columns:minmax(0,1fr) 260px}
+  .top{align-items:flex-start;flex-direction:column}
+  .total{padding:0 14px}
+  .inputs,.cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .barAmount{display:none}
+  .barSet{gap:3px}
+}
+@media(max-width:740px){
+  .bar{flex-wrap:wrap;gap:6px;min-height:0;padding-top:12px}
+  nav{order:3;width:100%}
+  nav button{padding:10px 0}
+  .brand{font-size:1.05rem}
+  .top{margin:22px 0 16px;gap:16px}
+  .title{gap:7px}
+  .totals{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 0;padding:17px 0}
+  .total:nth-child(3){border:0}
+  .charts{grid-template-columns:100%;gap:14px;margin:14px 0}
+  .quality{display:grid;grid-template-columns:40% 1fr;column-gap:12px;align-items:center}
+  .quality h2{grid-column:1/-1;margin-bottom:10px}
+  .ring{grid-row:2/4;width:132px}
+  .ring strong{font-size:1.28rem}
+  .ring div{font-size:.8rem}
+  .panel,dialog{padding:16px}
+  .scroll{margin:16px -16px 0}
+  th:first-child{padding-left:16px}
+  th .text{max-width:110px}
+  .toggle button{padding:6px 9px}
+  #key{gap:10px}
+  .legend,.xLabel{font-size:.82rem}
+  #bars{padding-left:44px}
+  .tick{left:44px}
+  .tick span{font-size:.75rem}
+  .card{padding:12px}
+  .cards,#details{gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .card .value{font-size:1.3rem}
+  .top .actions{width:100%}
+  .top .actions button{flex:1;padding:10px 6px}
+}
+@media(max-width:380px){
+  .inputs,.cards,#details{grid-template-columns:1fr}
+  .total span,.total small{font-size:.84rem}
+  .total{padding:0 10px}
+  .actions{gap:6px}
+  h2{font-size:1rem}
+  button{padding:10px}
+  .panel .row{flex-wrap:wrap}
+}
+</style>
+</head>
 <body>
-  <main class="wrap">
-    <style>body{background:#f1f5f6}.wrap{max-width:980px}h1{letter-spacing:-1px}.grid{background:white;padding:22px;border-radius:16px}.results{grid-template-columns:repeat(auto-fit,minmax(min(205px,100%),1fr))}.card:nth-child(-n+4){background:#113b41;color:white}.card:nth-child(-n+4) .metric{color:#adf4db}.value{overflow-wrap:anywhere}button{background:#086656}button+button{background:#dde9ea;color:#14363a}small{display:block;margin-top:8px;opacity:.83}input:invalid{border-color:#b42318}#error{color:#a02a1c}</style>
-    <h1>Marketing Metrics Calculator</h1>
-    <p class="intro">Use one Meta Ads or Google Ads reporting period. Sample data is loaded. Your figures stay in this tab.</p>
-
-    <form><section class="grid">
-      <div><label for="spend">Ad Spend (₹)</label><input required step="0.01" id="spend" type="number" min="0" value="10000"></div>
-      <div><label for="impressions">Impressions</label><input required id="impressions" type="number" min="0" value="50000"></div>
-      <div><label for="clicks">Link clicks</label><input required id="clicks" type="number" min="0" value="1000"></div>
-      <div><label for="leads">Leads</label><input required id="leads" type="number" min="0" value="100"></div>
-      <div><label for="conversions">Conversions (sales)</label><input required id="conversions" type="number" min="0" value="20"></div>
-      <div><label for="revenue">Revenue (₹)</label><input required step="0.01" id="revenue" type="number" min="0" value="40000"></div>
-      <div><label for="qualified">Qualified leads (optional)</label><input id="qualified" type="number" min="0" value="40"></div>
-      <div><label for="cost">Total non-ad costs (₹)</label><input required id="cost" step=".01" type="number" min="0" value="22000"></div>
+<svg aria-hidden="true" style="display:none" xmlns="http://www.w3.org/2000/svg">
+  <symbol viewBox="0 0 24 24" id="up"><path d="M12 16V3M7 8l5-5 5 5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></symbol>
+  <symbol viewBox="0 0 24 24" id="down"><path d="M12 3v13m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></symbol>
+  <symbol viewBox="0 0 24 24" id="lock"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 15v2"/></symbol>
+  <symbol viewBox="0 0 24 24" id="cross"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+  <symbol viewBox="0 0 24 24" id="git"><path fill="currentColor" stroke="none" d="M12 1a11 11 0 0 0-3.5 21.4c.55.1.75-.24.75-.53v-2.1C6.2 20.4 5.56 18.5 5.56 18.5c-.5-1.3-1.23-1.65-1.23-1.65-1-.67.08-.67.08-.67 1.1.07 1.67 1.12 1.67 1.12.98 1.7 2.6 1.22 3.22.93.1-.7.38-1.2.7-1.47-2.45-.27-5-1.2-5-5.42 0-1.2.42-2.15 1.12-2.92-.12-.28-.5-1.4.1-2.9 0 0 .92-.3 3.03 1.12a10.5 10.5 0 0 1 5.5 0c2.12-1.42 3.04-1.12 3.04-1.12.6 1.5.22 2.62.1 2.9a4.2 4.2 0 0 1 1.12 2.92c0 4.23-2.57 5.14-5.02 5.41.4.35.75 1.02.75 2.05v3.07c0 .3.2.64.76.53A11 11 0 0 0 12 1Z"/></symbol>
+</svg>
+<header><div class="wrap bar">
+  <div class="brand"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#c9f775"/><path d="M8 25V15h4v10zm7 0V9h4v16zm7 0V5h4v20z" fill="#123b34"/></svg>Campaign Metrics</div>
+  <nav aria-label="Tools"><button data-page="overview" aria-pressed="true">Overview</button><button data-page="single" aria-pressed="false">Calculator</button></nav>
+  <a class="github" href="https://github.com/Ujju9823/marketing-metrics-calculator" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="#git"/></svg>GitHub</a>
+</div></header>
+<main class="wrap">
+<section id="overview" aria-label="Overview">
+  <div class="top"><div><div class="title"><h1>Campaign overview</h1><span id="mode" class="badge">Sample data</span></div>
+    <p id="summary" role="status"></p></div>
+    <div class="actions"><button id="exportAll"><svg class="icon" aria-hidden="true"><use href="#down"/></svg>Export CSV</button>
+      <button id="openImport" class="primary"><svg class="icon" aria-hidden="true"><use href="#up"/></svg>Import data</button></div></div>
+  <div class="totals" id="totals"></div>
+  <div class="charts">
+    <section class="panel"><div class="row"><h2 id="chartTitle">Lead costs</h2>
+      <div class="toggle"><button data-chart="lead" aria-pressed="true">Leads</button><button data-chart="money" aria-pressed="false">Revenue</button></div></div>
+      <div id="key"></div>
+      <div id="bars" aria-labelledby="chartTitle" role="img"></div>
+      <small id="limit"></small>
     </section>
-    <button type="submit">Calculate metrics</button>
-    <button type="reset">Restore example</button>
-    <button type="button" id="export">Download CSV</button>
+    <section class="panel quality"><h2>Lead quality</h2>
+      <div class="ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="51" pathLength="100"/><circle id="arc" cx="60" cy="60" r="51" pathLength="100" stroke-dasharray="0 100"/></svg>
+      <div><strong id="share"></strong><span>Qualified</span></div></div>
+      <div class="row"><span class="legend">Qualified</span><b id="good"></b></div>
+      <div class="row"><span class="legend pale">Other leads</span><b id="other"></b></div>
+    </section>
+  </div>
+  <section class="tablePanel panel"><div class="row"><h2>Campaign breakdown</h2><button id="restore" class="text" hidden>Restore sample</button></div>
+    <p id="guide">Select a campaign for all 12 metrics and formulas.</p>
+    <div class="scroll" tabindex="0" role="region" aria-label="Results table"><table id="report"><thead><tr>
+    <th scope="col">Campaign</th><th scope="col">Spend</th><th scope="col">Leads</th><th scope="col">Qualified</th><th scope="col">CPL</th><th scope="col">Cost / qualified</th><th scope="col">Sales</th><th scope="col">ROAS</th><th scope="col">Est. profit</th>
+    </tr></thead><tbody></tbody></table></div>
+    <p id="audit"></p>
+  </section>
+</section>
+<section id="single" hidden>
+  <div class="top"><div><h1>Campaign calculator</h1><p>Use one attribution period. These inputs stay separate from the overview.</p></div></div>
+  <form class="panel" id="calculator" autocomplete="off">
+    <div class="inputs">
+      <label>Ad spend (₹)<input required type="number" min="0" max="1000000000000" step=".01" id="spend" value="10000"></label>
+      <label>Impressions<input required type="number" min="0" id="impressions" value="50000"></label>
+      <label>Link clicks<input required type="number" min="0" id="clicks" value="1000"></label>
+      <label>Leads<input required type="number" min="0" id="leads" value="100"></label>
+      <label>Qualified leads (optional)<input type="number" min="0" id="qualified" value="40"></label>
+      <label>Sales<input required type="number" min="0" id="conversions" value="20"></label>
+      <label>Revenue (₹)<input required type="number" min="0" step=".01" id="revenue" value="40000"></label>
+      <label>Non-ad costs (₹)<input required type="number" min="0" step=".01" id="cost" value="22000"></label>
+    </div>
     <p id="error" role="alert"></p>
-    <section id="results" class="results" aria-live="polite"></section>
-    <footer>— means missing data or a zero denominator. Profit includes only the costs entered. Use the same attribution window for all figures.</footer>
+    <div class="row"><button type="reset">Restore example</button><button type="button" class="primary" id="export">Export CSV</button></div>
   </form>
-  <section class="batch">
-    <h2>Compare campaigns</h2>
-    <p>Paste one row per campaign for the same dates in INR. Use the sample headers and leave qualified blank for unknown counts. Combined rates use total counts.</p>
-    <label for="csv">Campaign CSV</label>
-    <textarea id="csv" rows="5" spellcheck="false">campaign,spend,impressions,clicks,leads,qualified,conversions,revenue,cost
-"Meta, broad",1000,10000,200,50,5,2,3000,1200
-Search,2000,2000,100,25,15,5,8000,3500</textarea>
-    <button id="compare">Compare campaigns</button>
-    <button id="sample">Restore sample CSV</button>
-    <p id="warning" role="alert"></p>
-    <div id="report" tabindex="0" aria-label="Campaign comparison"></div>
-  </section></main>
+  <section id="results" class="cards" aria-live="polite" aria-label="Calculated metrics"></section>
+</section>
+<footer><span><svg class="icon" aria-hidden="true"><use href="#lock"/></svg>Files are processed on your device.</span>
+<div class="actions"><a href="https://github.com/Ujju9823/marketing-metrics-calculator#input-formats" target="_blank" rel="noopener noreferrer">Input guide</a>
+<a href="https://github.com/Ujju9823/marketing-metrics-calculator/issues/new/choose" target="_blank" rel="noopener noreferrer">Report an issue</a></div></footer>
+</main>
+<dialog id="importer" aria-labelledby="importTitle"><div class="row">
+<h2 id="importTitle">Import campaign data</h2><button class="close" aria-label="Close import"><svg class="icon" aria-hidden="true"><use href="#cross"/></svg></button></div>
+<p>Use anonymised data for one period in INR. Remove names, phone numbers and email addresses. Closing clears the import fields.</p>
+<div class="toggle"><button data-format="pair" aria-pressed="true">Ads + CRM</button><button data-format="summary" aria-pressed="false">Summary CSV</button></div>
+<div id="pairInputs"><p>Match by campaign_id. Keep one row per lead_id. Status must be won, qualified, unqualified or pending. Exact repeats count once. Conflicting rows stop the import.</p>
+<div id="adsBox"></div><div id="crmBox"></div></div>
+<div id="summaryInputs" hidden><p>Use one row per campaign. Leave qualified blank for unknown. Enter zero if you reviewed all leads and none qualified.</p><div id="csvBox"></div></div>
+<p id="warning" role="alert"></p>
+<div class="row"><button id="sample">Fill with sample</button><button class="primary" id="apply">Run comparison</button></div>
+</dialog>
+<dialog id="detail" aria-labelledby="detailsTitle"><div class="row">
+<h2 id="detailsTitle"></h2><button class="close" aria-label="Close details"><svg class="icon" aria-hidden="true"><use href="#cross"/></svg></button></div>
+<p>Estimated profit uses only the costs entered. A dash marks missing data or a zero denominator.</p>
+<section id="details" class="cards"></section>
+</dialog>
+<script id="core">
+// All monetary inputs are INR. Sum integer paise and round only for display.
+const moneyFields = new Set(['spend', 'revenue', 'cost'])
+const counts = ['impressions', 'clicks', 'leads', 'qualified', 'conversions']
+const fields = Object.freeze([
+  'campaign', 'spend', 'impressions', 'clicks', 'leads', 'qualified', 'conversions', 'revenue', 'cost'
+])
+const adFields = ['campaign_id', 'campaign', 'spend', 'impressions', 'clicks', 'cost']
+const crmFields = ['campaign_id', 'lead_id', 'status', 'revenue']
 
-  <script id="core">
-function metrics({spend:s,impressions:i,clicks:c,leads:l,qualified:q,conversions:a,revenue:r,cost:k}) {
-  if (![s,r,k].every(n=>Number.isFinite(n)&&n>=0) ||
-      ![i,c,l,a,q??0].every(n=>Number.isSafeInteger(n)&&n>=0))
-    throw Error('Use non-negative amounts and whole counts.')
-  if(q!=null && q>l) throw Error('Qualified leads cannot exceed total leads.')
-  const ratio=(x,y,m=1)=>y?x/y*m:null
+function paise(value, key) {
+  // Leave room for exact paise even after converting the total back to a Number.
+  if (typeof value !== 'number' || !/^\d+(?:\.\d{1,2})?$/.test(String(value)) || value > 1e12)
+    throw Error('Invalid value for ' + key + '. Use 0 to 1 trillion INR with up to two decimals.')
+  return Math.round(value * 100)
+}
+
+function metrics(record) {
+  const { spend, impressions, clicks, leads, qualified, conversions, revenue, cost } = record
+  for (const key of counts) {
+    if (key === 'qualified' && qualified == null) continue
+    if (!Number.isSafeInteger(record[key]) || record[key] < 0)
+      throw Error('Invalid value for ' + key + '. Enter a whole number of zero or more.')
+  }
+  if (qualified != null && qualified > leads) throw Error('Qualified leads cannot exceed total leads.')
+  const profit = (paise(revenue, 'revenue') - paise(cost, 'cost') - paise(spend, 'spend')) / 100
+  const ratio = (amount, base, scale = 1) => base ? amount / base * scale : null
   return [
-    ['Estimated profit',Math.round((r-k-s)*100)/100,'₹','Revenue − non-ad costs − spend'],
-    ['ROAS',ratio(r,s),'×','Revenue / spend'],
-    ['Cost per qualified lead',ratio(s,q),'₹','Spend / qualified leads'],
-    ['CPA',ratio(s,a),'₹','Spend / sales'],
-    ['CPM',ratio(s,i,1000),'₹','Spend / impressions × 1,000'],
-    ['Link CTR',ratio(c,i,100),'%','Link clicks / impressions × 100'],
-    ['CPC',ratio(s,c),'₹','Spend / link clicks'],
-    ['CPL',ratio(s,l),'₹','Spend / leads'],
-    ['Lead rate',ratio(l,c,100),'%','Leads / link clicks × 100'],
-    ['Qualification rate',q==null?null:ratio(q,l,100),'%','Qualified / total leads × 100'],
-    ['Conversion rate',ratio(a,c,100),'%','Sales / link clicks × 100'],
-    ['Profit margin',ratio(r-k-s,r,100),'%','Profit / revenue × 100']
+    ['Estimated profit', profit, '₹', 'Revenue − non-ad costs − spend'],
+    ['ROAS', ratio(revenue, spend), '×', 'Revenue / spend'],
+    ['Cost per qualified lead', ratio(spend, qualified), '₹', 'Spend / qualified leads'],
+    ['CPA', ratio(spend, conversions), '₹', 'Spend / sales'],
+    ['CPM', ratio(spend, impressions, 1000), '₹', 'Spend / impressions × 1,000'],
+    ['Link CTR', ratio(clicks, impressions, 100), '%', 'Link clicks / impressions × 100'],
+    ['CPC', ratio(spend, clicks), '₹', 'Spend / link clicks'],
+    ['CPL', ratio(spend, leads), '₹', 'Spend / leads'],
+    ['Lead rate', ratio(leads, clicks, 100), '%', 'Leads / link clicks × 100'],
+    ['Qualification rate', qualified == null ? null : ratio(qualified, leads, 100), '%', 'Qualified / total leads × 100'],
+    ['Conversion rate', ratio(conversions, clicks, 100), '%', 'Sales / link clicks × 100'],
+    ['Profit margin', ratio(profit, revenue, 100), '%', 'Profit / revenue × 100']
   ]
 }
 
-const fields = ['campaign','spend','impressions','clicks','leads','qualified','conversions','revenue','cost']
-
-// One logical record per line. Reject malformed quotes instead of shifting columns.
+// A record occupies one physical line, so diagnostics match the source file.
 function cells(line) {
   const row = []
-  let rest = line
+  const token = /(?:"((?:[^"]|"")*)"|([^",]*))(,|$)/y
   while (true) {
-    const match = /^(?:"((?:[^"]|"")*)"|([^",]*))(,|$)/.exec(rest)
+    const match = token.exec(line)
     if (!match) throw Error('Malformed CSV quotation')
-    row.push((match[1]?.replaceAll('""','"') ?? match[2]).trim())
+    row.push((match[1]?.replaceAll('""', '"') ?? match[2]).trim())
     if (!match[3]) return row
-    rest = rest.slice(match[0].length)
+  }
+}
+
+function readTable(csv, keys, source, visit) {
+  if (typeof csv !== 'string' || csv.length > 5_000_000)
+    throw Error(source + 'Use a CSV of at most 5 million characters.')
+  const lines = csv.replace(/^\uFEFF/, '').split(/\r\n?|\n/)
+  let header
+  try {
+    header = cells(lines.shift()).map(x => x.toLowerCase())
+  } catch (error) {
+    throw Error(source + 'Line 1: ' + error.message)
+  }
+  if (header.length !== keys.length || !keys.every(key => header.includes(key)))
+    throw Error(source + 'Required columns: ' + keys.join(', ') + '. Remove any extra columns.')
+  for (const [i, line] of lines.entries()) {
+    if (!line.trim()) continue
+    try {
+      const row = cells(line)
+      if (row.length !== header.length) throw Error('Wrong column count')
+      const data = {}
+      for (const [pos, key] of header.entries()) {
+        const value = row[pos]
+        if (key === 'qualified' && !value) {
+          data[key] = null
+        } else if (moneyFields.has(key)) {
+          if (!/^\d+(?:\.\d{1,2})?$/.test(value)) throw Error('Invalid value for ' + key)
+          data[key] = paise(Number(value), key) / 100
+        } else if (counts.includes(key)) {
+          if (!/^\d+$/.test(value) || !Number.isSafeInteger(Number(value)))
+            throw Error('Invalid value for ' + key)
+          data[key] = Number(value)
+        } else {
+          if (!value) throw Error('Missing ' + key)
+          if (key.endsWith('_id') && !/^[a-zA-Z0-9_-]{1,80}$/.test(value))
+            throw Error('Use letters, digits, underscores or hyphens in ' + key)
+          data[key] = value
+        }
+      }
+      visit(data, i + 2)
+    } catch (error) {
+      throw Error(source + 'Line ' + (i + 2) + ': ' + error.message)
+    }
+  }
+}
+
+function checkCapacity(campaigns) {
+  if (campaigns.size >= 2000)
+    throw Error('Use up to 2,000 campaigns per comparison.')
+}
+
+function summarize(records) {
+  if (!records.length) throw Error('Add at least one campaign')
+  const totals = {}
+  for (const key of fields.slice(1)) {
+    let sum = 0
+    for (const record of records) {
+      // An incomplete review makes the overall qualification rate unknown.
+      if (record[key] == null) { sum = null; break }
+      sum += moneyFields.has(key) ? paise(record[key], key) : record[key]
+      if (!Number.isSafeInteger(sum)) throw Error('Total too large for ' + key)
+    }
+    totals[key] = sum == null ? null : sum / (moneyFields.has(key) ? 100 : 1)
+  }
+  return {
+    campaigns: records.map(({campaign, ...inputs}) => ({name: campaign, inputs, metrics: metrics(inputs)})),
+    totals,
+    combined: metrics(totals)
   }
 }
 
 function compareCSV(csv) {
-  const lines = csv.replace(/^\uFEFF/,'').split(/\r\n?|\n/)
-  const header = cells(lines.shift()).map(x => x.toLowerCase())
-  if (header.length !== fields.length || !fields.every(k => header.includes(k)))
-    throw Error('Required columns: ' + fields.join(', '))
   const campaigns = new Map()
-  for (const [index,line] of lines.entries()) {
-    if (!line.trim()) continue
-    try {
-      const values = cells(line)
-      if (values.length !== header.length) throw Error('Wrong column count')
-      const name = values[header.indexOf('campaign')]
-      if (!name || campaigns.has(name)) throw Error('Provide a unique campaign name per row')
-      const record = {}
-      for (const key of fields.slice(1)) {
-        const raw = values[header.indexOf(key)]
-        if (key === 'qualified' && !raw) { record[key] = null; continue }
-        const money = ['spend','revenue','cost'].includes(key)
-        if (!(money ? /^\d+(?:\.\d{1,2})?$/ : /^\d+$/).test(raw))
-          throw Error('Invalid value for ' + key)
-        record[key] = Number(raw)
-        if (!Number.isSafeInteger(money ? Math.round(record[key]*100) : record[key]))
-          throw Error('Value too large for ' + key)
-      }
-      metrics(record)
-      campaigns.set(name,record)
-    } catch (error) { throw Error('Line ' + (index + 2) + ': ' + error.message) }
-  }
-  if (!campaigns.size) throw Error('Add at least one campaign')
-  // Sum inputs first. A missing qualification count makes the combined rate unknown.
-  const totals = {}
-  for (const key of fields.slice(1)) {
-    const scale = ['spend','revenue','cost'].includes(key) ? 100 : 1
-    let sum = 0
-    for (const record of campaigns.values()) {
-      if (record[key] == null) { sum = null; break }
-      sum += Math.round(record[key]*scale)
-      if (!Number.isSafeInteger(sum)) throw Error('Total too large for ' + key)
-    }
-    totals[key] = sum == null ? null : sum/scale
-  }
-  return {
-    campaigns: Array.from(campaigns, ([name,data]) => ({name,metrics:metrics(data)})),
-    combined: metrics(totals)
-  }
+  readTable(csv, fields, '', record => {
+    if (campaigns.has(record.campaign)) throw Error('Provide a unique campaign name per row')
+    metrics(record)
+    checkCapacity(campaigns)
+    campaigns.set(record.campaign, record)
+  })
+  return summarize([...campaigns.values()])
 }
+
+// Inputs are snapshots, not an event stream. Never guess which conflicting record is newer.
+function reconcileCSV(ads, crm) {
+  const campaigns = new Map()
+  const seen = new Map()
+  let duplicates = 0
+  let pending = 0
+  readTable(ads, adFields, 'Ads · ', row => {
+    const {campaign_id: id, ...values} = row
+    if (campaigns.has(id)) throw Error('Duplicate campaign_id. Combine the ad rows first.')
+    checkCapacity(campaigns)
+    campaigns.set(id, {...values, campaign_id: id, leads: 0, qualified: 0, conversions: 0, revenue: 0})
+  })
+  readTable(crm, crmFields, 'CRM · ', (row, line) => {
+    const {lead_id, campaign_id, revenue} = row
+    const status = row.status.toLowerCase()
+    const target = campaigns.get(campaign_id)
+    if (!target) throw Error('No matching campaign_id in Ads')
+    if (!['pending', 'qualified', 'unqualified', 'won'].includes(status))
+      throw Error('Status must be pending, unqualified, qualified or won')
+    if (status !== 'won' && revenue !== 0) throw Error('Only won leads can have revenue')
+    const prior = seen.get(lead_id)
+    if (prior) {
+      if (prior.id !== campaign_id || prior.status !== status || prior.revenue !== revenue)
+        throw Error('Conflicting lead_id also on line ' + prior.line + '. Keep one final snapshot per lead.')
+      duplicates++
+      return
+    }
+    seen.set(lead_id, {id: campaign_id, status, revenue, line})
+    target.leads++
+    if (status === 'pending') {
+      pending++
+      target.qualified = null
+    }
+    if (target.qualified != null && (status === 'qualified' || status === 'won')) target.qualified++
+    if (status === 'won') {
+      target.conversions++
+      target.revenue = (paise(target.revenue, 'revenue') + paise(revenue, 'revenue')) / 100
+    }
+  })
+  const result = summarize([...campaigns.values()])
+  return {...result, audit: {uniqueLeads: seen.size, duplicates, pending}}
+}
+
+// Do not export lead IDs. Treat user-provided text as text in spreadsheet clients.
+function quoteCell(text) {
+  const safe = /^[\s\u0000-\u001f]*[=+@\-＝＋－＠]/u.test(text) ? "'" + text : text
+  return '"' + safe.replaceAll('"', '""') + '"'
+}
+
+const rounded = new Intl.NumberFormat('en-US', {
+  minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: false
+})
+
+function reportCSV(report) {
+  const header = ['Campaign ID', 'Campaign', 'Spend (INR)', 'Leads', 'Qualified', 'Sales', 'Revenue (INR)',
+    ...report.combined.map(([label,,unit]) => label + ' (' + unit + ')')]
+  function row(name, input, values) {
+    return [quoteCell(input.campaign_id ?? ''), quoteCell(name), input.spend, input.leads,
+      input.qualified ?? '', input.conversions, input.revenue,
+      ...values.map(([,v]) => v == null ? '' : rounded.format(v))].join(',')
+  }
+  return [header.map(quoteCell).join(','),
+    ...report.campaigns.map(item => row(item.name, item.inputs, item.metrics)),
+    row('All campaigns', report.totals, report.combined)].join('\r\n')
+}
+
 </script>
-  <script>
-const form=document.querySelector('form'), results=document.querySelector('#results')
-const download=document.querySelector('#export'), error=document.querySelector('#error')
-let rows=[]
-function calculate(){
-  results.replaceChildren()
-  download.disabled=true
-  error.textContent=''
-  if(!form.checkValidity()){error.textContent='Check highlighted fields. Counts must be whole numbers.';return}
-  try{
-    rows=metrics(Object.fromEntries([...form.querySelectorAll('input')].map(el=>[el.id,el.value===''?null:el.valueAsNumber])))
-    results.innerHTML=rows.map(([name,v,u,hint])=>{
-      const n=v?.toLocaleString('en-IN',{maximumFractionDigits:2})
-      const value=v==null?'—':u==='₹'?u+n:n+u
-      return '<div class="card"><div class="metric">'+name+'</div><div class="value">'+value+'</div><small>'+hint+'</small></div>'
-    }).join('')
-    download.disabled=false
-  }catch(e){error.textContent=e.message}
-}
-form.oninput=calculate
-form.onsubmit=e=>{e.preventDefault();calculate()}
-form.onreset=()=>setTimeout(calculate,0)
-download.onclick=()=>{
-  const csv=['Metric,Value,Unit',...rows.map(([key,n,u])=>[key,n?.toFixed(2)??'',u].join(','))].join('\r\n')
-  const a=document.createElement('a')
-  a.href=URL.createObjectURL(new Blob(['\uFEFF',csv],{type:'text/csv;charset=utf-8'}))
-  a.download='campaign-metrics.csv'
-  a.click()
-  setTimeout(()=>URL.revokeObjectURL(a.href),1000)
-}
-calculate()
-  </script>
 <script>
-const csvInput=document.querySelector('#csv')
-const report=document.querySelector('#report')
-const warning=document.querySelector('#warning')
-function clearReport(){
-  report.replaceChildren()
-  warning.textContent=''
+'use strict'
+const examples = {"csv":"campaign,spend,impressions,clicks,leads,qualified,conversions,revenue,cost\n\"Meta, broad\",1000,10000,200,50,5,2,3000,1200\nSearch,2000,2000,100,25,15,5,8000,3500\n","ads":"campaign_id,campaign,spend,impressions,clicks,cost\nA01,Meta prospecting,600,8200,160,400\nA02,Search,900,3600,95,1000\nA03,Retargeting,350,5000,90,300\nA04,Local discovery,480,4700,82,350\n","crm":"campaign_id,lead_id,status,revenue\nA01,L001,won,1500\nA01,L002,unqualified,0\nA01,L003,unqualified,0\nA01,L004,unqualified,0\nA01,L005,unqualified,0\nA01,L006,unqualified,0\nA01,L007,qualified,0\nA01,L008,unqualified,0\nA01,L009,unqualified,0\nA01,L010,unqualified,0\nA02,L011,won,2600\nA02,L012,qualified,0\nA02,L013,unqualified,0\nA02,L014,won,1900\nA02,L014,won,1900\nA02,L015,qualified,0\nA02,L016,qualified,0\nA03,L017,unqualified,0\nA03,L018,won,1200\nA03,L019,qualified,0\nA03,L020,qualified,0\nA03,L021,unqualified,0\nA04,L022,unqualified,0\nA04,L023,unqualified,0\nA04,L024,won,1350\nA04,L025,qualified,0\nA04,L026,unqualified,0\nA04,L027,unqualified,0\n"}
+const byId = id => document.getElementById(id)
+const get = (list, key) => list.find(([label]) => label === key)[1]
+const format = (value, unit = '', digits = 2) => {
+  if (value == null) return '—'
+  const n = value.toLocaleString('en-IN', {maximumFractionDigits: digits})
+  return unit === '₹' ? '₹' + n : n + unit
 }
-function compare(){
-  clearReport()
+const inr = n => format(n, '₹')
+function element(tag, text, className) {
+  const el = document.createElement(tag)
+  if (text != null) el.textContent = text
+  if (className) el.className = className
+  return el
+}
+function download(name, contents) {
+  const link = element('a')
+  link.href = URL.createObjectURL(new Blob(['\uFEFF', contents], {type:'text/csv;charset=utf-8'}))
+  link.download = name
+  link.click()
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000)
+}
+function switcher(key, update) {
+  const buttons = document.querySelectorAll('[data-' + key + ']')
+  for (const b of buttons) b.onclick = () => {
+    for (const other of buttons) other.setAttribute('aria-pressed', String(b === other))
+    update(b.dataset[key])
+  }
+}
+switcher('page', page => {
+  byId('overview').hidden = page !== 'overview'
+  byId('single').hidden = page !== 'single'
+})
+for (const b of document.querySelectorAll('.close')) b.onclick = () => b.closest('dialog').close()
+
+function cards(rows, target) {
+  target.replaceChildren()
+  for (const [label, value, unit, hint] of rows) {
+    const card = element('div', null, 'card')
+    card.append(element('span', label), element('strong', format(value, unit), 'value'), element('small', hint))
+    target.append(card)
+  }
+}
+
+const calculator = byId('calculator')
+function calculate() {
+  byId('results').replaceChildren()
+  byId('export').disabled = true
+  byId('error').textContent = ''
   try {
-    const {campaigns,combined}=compareCSV(csvInput.value)
-    const table=document.createElement('table')
-    function addRow(values,header=false){
-      const row=table.insertRow()
-      values.forEach((value,i)=>{
-        const cell=document.createElement(header||!i?'th':'td')
-        if(header||!i)cell.scope=header?'col':'row'
-        cell.textContent=value
-        row.append(cell)
-      })
-    }
-    addRow(['Campaign',...combined.map(([name,,unit])=>name+' ('+unit+')')],true)
-    const format=items=>items.map(([,v])=>v==null?'—':v.toLocaleString('en-IN',{maximumFractionDigits:2}))
-    for(const campaign of campaigns)addRow([campaign.name,...format(campaign.metrics)])
-    addRow(['All campaigns',...format(combined)])
-    report.append(table)
-  } catch(error){warning.textContent=error.message}
+    if (!calculator.checkValidity()) throw Error('Check the amounts and counts. Only qualified leads may be blank.')
+    const data = Object.fromEntries([...calculator.querySelectorAll('input')].map(el =>
+      [el.id, el.value === '' ? null : el.valueAsNumber]))
+    const rows = metrics(data)
+    cards(rows, byId('results'))
+    byId('export').disabled = false
+    byId('export').onclick = () => download('campaign.csv',
+      ['Metric,Value,Unit', ...rows.map(([key, n, unit]) => [key, n == null ? '' : rounded.format(n), unit].join(','))].join('\r\n'))
+  } catch (error) {
+    byId('error').textContent = error.message
+  }
 }
-csvInput.oninput=clearReport
-document.querySelector('#compare').onclick=compare
-document.querySelector('#sample').onclick=()=>{csvInput.value=csvInput.defaultValue;compare()}
-compare()
-</script></body></html>
+calculator.oninput = calculate
+calculator.onsubmit = event => {event.preventDefault(); calculate()}
+calculator.onreset = () => setTimeout(calculate, 0)
+calculate()
+
+let currentReport
+let chartMode = 'lead'
+function drawChart() {
+  const lead = chartMode === 'lead'
+  const labels = lead ? ['Cost per lead', 'Cost per qualified lead'] : ['Ad spend', 'Revenue']
+  byId('chartTitle').textContent = lead ? 'Lead costs' : 'Spend & revenue'
+  byId('key').replaceChildren(element('span', labels[0], 'legend lime'), element('span', labels[1], 'legend'))
+  const campaigns = currentReport.campaigns
+  const data = campaigns.slice(0, 4).map(({name, inputs, metrics: rows}) => ({
+    name, amounts: lead ? [get(rows, 'CPL'), get(rows, 'Cost per qualified lead')] : [inputs.spend, inputs.revenue]
+  }))
+  const bars = byId('bars')
+  bars.replaceChildren()
+  bars.style.gridTemplateColumns = 'repeat(' + data.length + ',minmax(0,1fr))'
+  bars.setAttribute('aria-label', data.map(({name,amounts}) => name + ', ' +
+    amounts.map((value,index) => labels[index] + ' ' + inr(value)).join(', ')).join('. '))
+  const max = Math.max(0.04, ...data.flatMap(d => d.amounts))
+  const base = 10 ** Math.floor(Math.log10(max / 4))
+  const step = Math.ceil(max / (4 * base)) * base
+  const compact = new Intl.NumberFormat('en-IN', {notation:'compact', maximumFractionDigits:2})
+  for (let i = 0; i <= 4; i++) {
+    const tick = element('div', null, 'tick')
+    tick.style.top = (4 - i) * 42 + 'px'
+    tick.append(element('span', '₹' + compact.format(step * i)))
+    bars.append(tick)
+  }
+  for (const {name, amounts} of data) {
+    const group = element('div')
+    const set = element('div', null, 'barSet')
+    for (const value of amounts) {
+      const column = element('div', null, 'column')
+      const bar = element('div', null, 'barFill')
+      const label = element('span', value == null ? '—' : compact.format(value), 'barAmount')
+      const height = (value ?? 0) / (4 * step) * 100
+      bar.style.height = height + '%'
+      label.style.bottom = 'calc(' + height + '% + 3px)'
+      column.title = inr(value)
+      column.append(label, bar)
+      set.append(column)
+    }
+    group.append(set, element('span', name, 'xLabel'))
+    bars.append(group)
+  }
+  const notes = []
+  if (campaigns.length > data.length) notes.push('First four campaigns shown. See all rows below.')
+  if (data.some(item => item.amounts.includes(null))) notes.push('Missing or undefined costs have no bar.')
+  byId('limit').textContent = notes.join(' ')
+}
+switcher('chart', mode => {chartMode = mode; drawChart()})
+
+function resultRow(name, inputs, rows) {
+  const row = element('tr')
+  const heading = element('th')
+  heading.scope = 'row'
+  const button = element('button', name, 'text')
+  button.onclick = () => {
+    byId('detailsTitle').textContent = name
+    cards(rows, byId('details'))
+    byId('detail').showModal()
+  }
+  heading.append(button)
+  if (inputs.campaign_id) heading.append(element('small', inputs.campaign_id))
+  row.append(heading)
+  for (const value of [inr(inputs.spend), format(inputs.leads), format(inputs.qualified),
+      inr(get(rows,'CPL')), inr(get(rows,'Cost per qualified lead')), format(inputs.conversions),
+      format(get(rows,'ROAS'),'×'), inr(get(rows,'Estimated profit'))])
+    row.append(element('td', value))
+  return row
+}
+
+function display(report, sample) {
+  currentReport = report
+  const {campaigns, totals, combined, audit} = report
+  const {leads, qualified, spend, revenue, conversions} = totals
+  byId('mode').textContent = sample ? 'Sample data' : 'Imported data'
+  byId('restore').hidden = sample
+  byId('summary').textContent = campaigns.length + (campaigns.length === 1 ? ' campaign' : ' campaigns') +
+    (audit ? ' · Ads + CRM · ' + format(audit.duplicates) + (audit.duplicates === 1 ? ' duplicate removed' : ' duplicates removed') : ' · Campaign summaries') + ' · INR'
+  const profit = get(combined,'Estimated profit')
+  byId('totals').replaceChildren()
+  for(const [title,value,caption] of [
+    ['Ad spend', inr(spend), inr(get(combined,'CPL')) + ' per lead'],
+    ['Qualified leads', format(qualified), format(leads) + ' total leads'],
+    ['Cost per qualified lead', inr(get(combined,'Cost per qualified lead')), format(conversions) + ' sales'],
+    ['Estimated profit', inr(profit), inr(revenue) + ' revenue']
+  ]) {
+    const cell = element('div', null, 'total')
+    cell.append(element('span', title), element('strong', value, profit < 0 ? 'loss' : ''), element('small', caption))
+    byId('totals').append(cell)
+  }
+  const rate = get(combined,'Qualification rate')
+  byId('arc').setAttribute('stroke-dasharray', (rate ?? 0) + ' 100')
+  byId('share').textContent = format(rate, '%', 1)
+  byId('good').textContent = format(qualified)
+  byId('other').textContent = qualified == null ? '—' : format(leads - qualified)
+  drawChart()
+  const body = byId('report').tBodies[0]
+  body.replaceChildren()
+  for (const item of campaigns) body.append(resultRow(item.name, item.inputs, item.metrics))
+  body.append(resultRow('All campaigns', totals, combined))
+  const notes = []
+  if (audit) notes.push(format(audit.uniqueLeads) + ' unique leads. ' + format(audit.pending) + ' pending review.')
+  if (qualified == null) notes.push('Qualification totals are hidden until all leads have been reviewed.')
+  notes.push('Totals use combined counts. A dash marks missing data or a zero denominator.')
+  byId('audit').textContent = notes.join(' ')
+}
+byId('exportAll').onclick = () => download('campaign-report.csv',reportCSV(currentReport))
+function restore() {
+  display(reconcileCSV(examples.ads, examples.crm), true)
+  for (const key of Object.keys(examples)) byId(key).value = ''
+}
+byId('restore').onclick = restore
+
+const importer = byId('importer')
+importer.addEventListener('close', () => {
+  byId('warning').textContent = ''
+  for (const key of Object.keys(examples)) byId(key).value = ''
+})
+let mode = 'pair'
+let reading = 0
+switcher('format', format => {
+  mode = format
+  byId('pairInputs').hidden = mode !== 'pair'
+  byId('summaryInputs').hidden = mode === 'pair'
+  byId('warning').textContent = ''
+})
+byId('openImport').onclick = () => importer.showModal()
+for (const [id, description] of [['ads','Ads CSV'],['crm','CRM leads CSV'],['csv','Campaign summaries']]) {
+  const head = element('div', null, 'row inputHead')
+  const label = element('label', description)
+  label.htmlFor = id
+  const actions = element('div', null, 'actions')
+  const template = element('button', 'Download example', 'text')
+  template.onclick = () => download(id + '-example.csv', examples[id])
+  const file = element('input')
+  file.type = 'file'
+  file.accept = '.csv,text/csv'
+  file.setAttribute('aria-label','Choose ' + description)
+  const choose = element('label','Choose file','file')
+  choose.append(file)
+  actions.append(template,choose)
+  head.append(label,actions)
+  const box = element('textarea')
+  box.id = id
+  box.autocomplete = 'off'
+  box.spellcheck = false
+  box.rows = 3
+  box.placeholder = examples[id].split('\n')[0] + '\nPaste CSV or choose a file'
+  byId(id+'Box').append(head,box)
+  box.oninput = () => { byId('warning').textContent = '' }
+  file.onchange = async () => {
+    const selected = file.files[0]
+    if (!selected) return
+    reading++
+    file.disabled = box.disabled = byId('sample').disabled = byId('apply').disabled = true
+    box.value = ''
+    try {
+      if (selected.size > 5_000_000) throw Error('Choose a file under 5 MB.')
+      const contents = new TextDecoder('utf-8',{fatal:true}).decode(await selected.arrayBuffer())
+      if (importer.open) box.value = contents
+      byId('warning').textContent = ''
+    } catch {
+      byId('warning').textContent = 'Use a UTF-8 CSV file no larger than 5 MB.'
+    } finally {
+      file.value = ''
+      file.disabled = box.disabled = false
+      reading--
+      byId('sample').disabled = byId('apply').disabled = reading > 0
+    }
+  }
+}
+function activeFields() {return mode === 'pair' ? ['ads','crm'] : ['csv']}
+byId('sample').onclick = () => {
+  for (const key of activeFields()) byId(key).value = examples[key]
+  byId('warning').textContent = ''
+}
+byId('apply').onclick = () => {
+  try {
+    const input = key => byId(key).value
+    const report = mode === 'pair' ? reconcileCSV(input('ads'), input('crm')) : compareCSV(input('csv'))
+    display(report, activeFields().every(key => input(key).trim() === examples[key].trim()))
+    importer.close()
+    byId('warning').textContent = ''
+  } catch (error) {
+    byId('warning').textContent = error.message
+  }
+}
+restore()
+
+</script>
+</body>
+</html>

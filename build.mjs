@@ -1,9 +1,18 @@
 import {readFileSync, writeFileSync} from 'node:fs'
-const html = readFileSync('index.html','utf8')
-const source = readFileSync('metrics.mjs','utf8').replace(/^export /gm,'')
-const example = readFileSync('example.csv','utf8').trim().replaceAll('&','&amp;').replaceAll('<','&lt;')
-const output = html.replace(/<script id="core">[^]*?<\/script>/, () => '<script id="core">\n'+source+'</script>')
-  .replace(/<textarea id="csv"[^>]*>[^]*?<\/textarea>/, () => '<textarea id="csv" rows="5" spellcheck="false">'+example+'</textarea>')
+const read = path => readFileSync(new URL(path, import.meta.url), 'utf8')
+const samples = {csv: read('example.csv'), ads: read('examples/ads.csv'), crm: read('examples/leads.csv')}
+const parts = {
+  STYLE: read('web/style.css'),
+  CORE: read('metrics.mjs').replace(/^export /gm, ''),
+  SAMPLES: JSON.stringify(samples).replaceAll('<', '\\u003c'),
+  APP: read('web/app.js')
+}
+const output = read('web/page.html').replace(/\/\*([A-Z]+)\*\//g, (_, key) => {
+  if (!(key in parts)) throw Error('Unknown template block ' + key)
+  return parts[key]
+})
 if (process.argv.includes('--check')) {
-  if (output !== html) throw Error('Run node build.mjs to update index.html')
-} else writeFileSync('index.html',output)
+  if (output !== read('index.html')) throw Error('Run node build.mjs to update index.html')
+} else {
+  writeFileSync(new URL('index.html', import.meta.url), output)
+}

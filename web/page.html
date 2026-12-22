@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Compare ad spend, qualified leads and profit in INR. Match campaign and anonymised CRM files locally, with duplicate checks and exportable reports.">
+<meta name="referrer" content="no-referrer">
+<title>Campaign Metrics · Local campaign analysis</title>
+<style>/*STYLE*/</style>
+</head>
+<body>
+<svg aria-hidden="true" style="display:none" xmlns="http://www.w3.org/2000/svg">
+  <symbol viewBox="0 0 24 24" id="up"><path d="M12 16V3M7 8l5-5 5 5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></symbol>
+  <symbol viewBox="0 0 24 24" id="down"><path d="M12 3v13m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></symbol>
+  <symbol viewBox="0 0 24 24" id="lock"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 15v2"/></symbol>
+  <symbol viewBox="0 0 24 24" id="cross"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+  <symbol viewBox="0 0 24 24" id="git"><path fill="currentColor" stroke="none" d="M12 1a11 11 0 0 0-3.5 21.4c.55.1.75-.24.75-.53v-2.1C6.2 20.4 5.56 18.5 5.56 18.5c-.5-1.3-1.23-1.65-1.23-1.65-1-.67.08-.67.08-.67 1.1.07 1.67 1.12 1.67 1.12.98 1.7 2.6 1.22 3.22.93.1-.7.38-1.2.7-1.47-2.45-.27-5-1.2-5-5.42 0-1.2.42-2.15 1.12-2.92-.12-.28-.5-1.4.1-2.9 0 0 .92-.3 3.03 1.12a10.5 10.5 0 0 1 5.5 0c2.12-1.42 3.04-1.12 3.04-1.12.6 1.5.22 2.62.1 2.9a4.2 4.2 0 0 1 1.12 2.92c0 4.23-2.57 5.14-5.02 5.41.4.35.75 1.02.75 2.05v3.07c0 .3.2.64.76.53A11 11 0 0 0 12 1Z"/></symbol>
+</svg>
+<header><div class="wrap bar">
+  <div class="brand"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#c9f775"/><path d="M8 25V15h4v10zm7 0V9h4v16zm7 0V5h4v20z" fill="#123b34"/></svg>Campaign Metrics</div>
+  <nav aria-label="Tools"><button data-page="overview" aria-pressed="true">Overview</button><button data-page="single" aria-pressed="false">Calculator</button></nav>
+  <a class="github" href="https://github.com/Ujju9823/marketing-metrics-calculator" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="#git"/></svg>GitHub</a>
+</div></header>
+<main class="wrap">
+<section id="overview" aria-label="Overview">
+  <div class="top"><div><div class="title"><h1>Campaign overview</h1><span id="mode" class="badge">Sample data</span></div>
+    <p id="summary" role="status"></p></div>
+    <div class="actions"><button id="exportAll"><svg class="icon" aria-hidden="true"><use href="#down"/></svg>Export CSV</button>
+      <button id="openImport" class="primary"><svg class="icon" aria-hidden="true"><use href="#up"/></svg>Import data</button></div></div>
+  <div class="totals" id="totals"></div>
+  <div class="charts">
+    <section class="panel"><div class="row"><h2 id="chartTitle">Lead costs</h2>
+      <div class="toggle"><button data-chart="lead" aria-pressed="true">Leads</button><button data-chart="money" aria-pressed="false">Revenue</button></div></div>
+      <div id="key"></div>
+      <div id="bars" aria-labelledby="chartTitle" role="img"></div>
+      <small id="limit"></small>
+    </section>
+    <section class="panel quality"><h2>Lead quality</h2>
+      <div class="ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="51" pathLength="100"/><circle id="arc" cx="60" cy="60" r="51" pathLength="100" stroke-dasharray="0 100"/></svg>
+      <div><strong id="share"></strong><span>Qualified</span></div></div>
+      <div class="row"><span class="legend">Qualified</span><b id="good"></b></div>
+      <div class="row"><span class="legend pale">Other leads</span><b id="other"></b></div>
+    </section>
+  </div>
+  <section class="tablePanel panel"><div class="row"><h2>Campaign breakdown</h2><button id="restore" class="text" hidden>Restore sample</button></div>
+    <p id="guide">Select a campaign for all 12 metrics and formulas.</p>
+    <div class="scroll" tabindex="0" role="region" aria-label="Results table"><table id="report"><thead><tr>
+    <th scope="col">Campaign</th><th scope="col">Spend</th><th scope="col">Leads</th><th scope="col">Qualified</th><th scope="col">CPL</th><th scope="col">Cost / qualified</th><th scope="col">Sales</th><th scope="col">ROAS</th><th scope="col">Est. profit</th>
+    </tr></thead><tbody></tbody></table></div>
+    <p id="audit"></p>
+  </section>
+</section>
+<section id="single" hidden>
+  <div class="top"><div><h1>Campaign calculator</h1><p>Use one attribution period. These inputs stay separate from the overview.</p></div></div>
+  <form class="panel" id="calculator" autocomplete="off">
+    <div class="inputs">
+      <label>Ad spend (₹)<input required type="number" min="0" max="1000000000000" step=".01" id="spend" value="10000"></label>
+      <label>Impressions<input required type="number" min="0" id="impressions" value="50000"></label>
+      <label>Link clicks<input required type="number" min="0" id="clicks" value="1000"></label>
+      <label>Leads<input required type="number" min="0" id="leads" value="100"></label>
+      <label>Qualified leads (optional)<input type="number" min="0" id="qualified" value="40"></label>
+      <label>Sales<input required type="number" min="0" id="conversions" value="20"></label>
+      <label>Revenue (₹)<input required type="number" min="0" step=".01" id="revenue" value="40000"></label>
+      <label>Non-ad costs (₹)<input required type="number" min="0" step=".01" id="cost" value="22000"></label>
+    </div>
+    <p id="error" role="alert"></p>
+    <div class="row"><button type="reset">Restore example</button><button type="button" class="primary" id="export">Export CSV</button></div>
+  </form>
+  <section id="results" class="cards" aria-live="polite" aria-label="Calculated metrics"></section>
+</section>
+<footer><span><svg class="icon" aria-hidden="true"><use href="#lock"/></svg>Files are processed on your device.</span>
+<div class="actions"><a href="https://github.com/Ujju9823/marketing-metrics-calculator#input-formats" target="_blank" rel="noopener noreferrer">Input guide</a>
+<a href="https://github.com/Ujju9823/marketing-metrics-calculator/issues/new/choose" target="_blank" rel="noopener noreferrer">Report an issue</a></div></footer>
+</main>
+<dialog id="importer" aria-labelledby="importTitle"><div class="row">
+<h2 id="importTitle">Import campaign data</h2><button class="close" aria-label="Close import"><svg class="icon" aria-hidden="true"><use href="#cross"/></svg></button></div>
+<p>Use anonymised data for one period in INR. Remove names, phone numbers and email addresses. Closing clears the import fields.</p>
+<div class="toggle"><button data-format="pair" aria-pressed="true">Ads + CRM</button><button data-format="summary" aria-pressed="false">Summary CSV</button></div>
+<div id="pairInputs"><p>Match by campaign_id. Keep one row per lead_id. Status must be won, qualified, unqualified or pending. Exact repeats count once. Conflicting rows stop the import.</p>
+<div id="adsBox"></div><div id="crmBox"></div></div>
+<div id="summaryInputs" hidden><p>Use one row per campaign. Leave qualified blank for unknown. Enter zero if you reviewed all leads and none qualified.</p><div id="csvBox"></div></div>
+<p id="warning" role="alert"></p>
+<div class="row"><button id="sample">Fill with sample</button><button class="primary" id="apply">Run comparison</button></div>
+</dialog>
+<dialog id="detail" aria-labelledby="detailsTitle"><div class="row">
+<h2 id="detailsTitle"></h2><button class="close" aria-label="Close details"><svg class="icon" aria-hidden="true"><use href="#cross"/></svg></button></div>
+<p>Estimated profit uses only the costs entered. A dash marks missing data or a zero denominator.</p>
+<section id="details" class="cards"></section>
+</dialog>
+<script id="core">
+/*CORE*/
+</script>
+<script>
+'use strict'
+const examples = /*SAMPLES*/
+/*APP*/
+</script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+name: Workflow feedback
+description: Describe how an import or report could work better.
+title: "[Feedback] "
+body:
+  - type: markdown
+    attributes:
+      value: Please use fictional data only. This issue is public.
+  - type: textarea
+    id: task
+    attributes:
+      label: What were you trying to do?
+      description: Mention which spreadsheet or report format you use and the step that took the most work.
+    validations:
+      required: true
+  - type: textarea
+    id: change
+    attributes:
+      label: What would help?
+      description: Include an invented example or just the column headings, with no client information.
+    validations:
+      required: true
