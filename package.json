@@ -1,0 +1,14 @@
+{
+  "name": "marketing-metrics-calculator",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Local ad spend and CRM reconciliation with qualified lead metrics for INR campaigns.",
+  "license": "MIT",
+  "type": "module",
+  "exports": "./metrics.mjs",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node build.mjs --check && node --test test.mjs comparison.test.mjs reconciliation.test.mjs"
+  }
+}

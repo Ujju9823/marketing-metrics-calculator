@@ -13,4 +13,4 @@ jobs:
         with:
           node-version: 22
       - run: node build.mjs --check
-      - run: node --test test.mjs comparison.test.mjs
+      - run: node --test test.mjs comparison.test.mjs reconciliation.test.mjs

@@ -1,0 +1,36 @@
+name: Calculation or import problem
+description: Share a small example that we can reproduce without client data.
+title: "[Calculation] "
+body:
+  - type: markdown
+    attributes:
+      value: This issue is public. Never include real exports, names, contact details, tokens or identifiable campaign data. Use invented numbers and IDs.
+  - type: dropdown
+    id: tool
+    attributes:
+      label: Where did it happen?
+      options:
+        - Browser comparison
+        - Single campaign calculator
+        - Node CLI
+        - JavaScript module
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: Minimal synthetic example
+      description: List the steps and two or three invented rows, or describe how to edit the bundled example.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and observed result
+      description: Which number or error differed? Include the calculation you used to check it.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Browser or Node version
