@@ -1,0 +1,62 @@
+name: Publish offline calculator
+on:
+  push:
+    branches: [main]
+    paths: [RELEASE]
+permissions:
+  contents: read
+concurrency:
+  group: offline-calculator-release
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm test
+      - name: Match package and release version
+        run: |
+          grep -Ex '[0-9]+\.[0-9]+\.[0-9]+' RELEASE
+          test "$(cat RELEASE)" = "$(node -p "require('./package.json').version")"
+
+  publish:
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-tags: true
+      - name: Assemble offline files
+        run: |
+          cp index.html Campaign-Metrics.html
+          zip -q Campaign-Metrics.zip index.html examples/*.csv example.csv QUICKSTART.hi.md README.md LICENSE CHANGELOG.md
+          unzip -tq Campaign-Metrics.zip
+      - name: Publish and compare the release download
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          version="$(cat RELEASE)"
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          tag="v$version"
+          if git show-ref --verify --quiet "refs/tags/$tag"; then
+            echo "This tag exists. Pick a new version."
+            exit 1
+          fi
+          gh release create "$tag" Campaign-Metrics.html Campaign-Metrics.zip \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "Campaign Metrics $version" \
+            --notes "Open Campaign-Metrics.html offline. The ZIP also includes synthetic inputs, expected results, an English README and a Hindi quick start. [Try the dashboard](https://campaign-metrics-in.strollingjaguar128.chatgpt.site)."
+          gh release download "$tag" --repo "$GITHUB_REPOSITORY" --dir check --pattern 'Campaign-Metrics.*'
+          cmp index.html check/Campaign-Metrics.html
+          cmp Campaign-Metrics.zip check/Campaign-Metrics.zip
+          echo "Verified both published files for $tag"

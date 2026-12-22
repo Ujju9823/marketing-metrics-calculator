@@ -1,6 +1,6 @@
 # अपने campaigns की सही तुलना कैसे करें
 
-[ZIP डाउनलोड करें](https://github.com/Ujju9823/marketing-metrics-calculator/archive/refs/heads/main.zip), उसे extract करें और **index.html** खोलें। आप इसे offline भी इस्तेमाल कर सकते हैं।
+**[सीधे dashboard खोलें](https://campaign-metrics-in.strollingjaguar128.chatgpt.site)** या [ZIP डाउनलोड करें](https://github.com/Ujju9823/marketing-metrics-calculator/archive/refs/heads/main.zip), उसे extract करें और **index.html** खोलें। आप इसे offline भी इस्तेमाल कर सकते हैं।
 
 ## पहले sample से समझें
 

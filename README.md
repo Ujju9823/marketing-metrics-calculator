@@ -2,9 +2,9 @@
 
 Compare qualified lead costs and sales across INR campaigns. Match ad spend to an anonymised CRM snapshot without sharing your files with an analytics service. Use the single-file dashboard offline or run the same calculations from JavaScript or the command line.
 
-**[Download ZIP](https://github.com/Ujju9823/marketing-metrics-calculator/archive/refs/heads/main.zip)** · [हिंदी में शुरुआत](QUICKSTART.hi.md) · [Example output](examples/expected-report.csv) · [Feedback and bug reports](https://github.com/Ujju9823/marketing-metrics-calculator/issues/new/choose)
+**[Open the live dashboard](https://campaign-metrics-in.strollingjaguar128.chatgpt.site)** · **[Download ZIP](https://github.com/Ujju9823/marketing-metrics-calculator/archive/refs/heads/main.zip)** · [हिंदी में शुरुआत](QUICKSTART.hi.md) · [Example output](examples/expected-report.csv) · [Feedback and bug reports](https://github.com/Ujju9823/marketing-metrics-calculator/issues/new/choose)
 
-Extract the ZIP and open **index.html** locally. No installation, account or API credentials required. Start with the synthetic data, select any campaign to inspect the 12 formulas, or choose **Calculator** to type a single campaign.
+Try the live dashboard with the built-in example. For an offline copy, extract the ZIP and open **index.html** locally. No installation, account or API credentials required. Start with the synthetic data, select any campaign to inspect the 12 formulas, or choose **Calculator** to type a single campaign.
 
 ## Reproduce a double-counted sale
 
@@ -105,3 +105,7 @@ A report has campaigns, totals and combined metrics. Each campaign has a name, i
 Edit the source in web/, metrics.mjs and examples/. Regenerate the standalone page with `npm run build`. Run `npm test` to check the bundle, CLI, formulas, duplicates, missing values and the expected CSV. Commit index.html with its sources.
 
 For browser changes, check calculator reset, import modes, an invalid row and CSV export. Use [synthetic examples in issues](https://github.com/Ujju9823/marketing-metrics-calculator/issues/new/choose) and include the expected calculation and your browser or Node version. See [changes](CHANGELOG.md) and [MIT license](LICENSE).
+
+## Publishing a version
+
+The release workflow runs only when the RELEASE file changes on main. Use a new numeric major.minor.patch version matching package.json, update CHANGELOG.md and review the generated app before merging. A read-only job runs the tests first. The publishing job packages the tested commit as a single HTML file plus a ZIP with example inputs and documentation. It checks the published HTML against the source. Existing release tags are never replaced.
